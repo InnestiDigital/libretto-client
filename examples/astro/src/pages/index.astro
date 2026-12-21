@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content'
+
+const items = await getCollection('catalogue')
+items.sort((a, b) => a.data.path < b.data.path ? -1 : a.data.path > b.data.path ? 1 : 0)
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catalogue</title>
+  </head>
+  <body>
+    <main data-catalogue>
+      <h1>Catalogue</h1>
+      {items.length === 0 && <p>No published items.</p>}
+      {items.map(({ id, data }) => (
+        <article data-entry={id} lang={data.locale}>
+          <h2>{data.title}</h2>
+          <p>{data.excerpt}</p>
+          <code data-path>{data.path}</code>
+        </article>
+      ))}
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  body { margin: 0; background: #faf9f5; color: #24291f; font: 1.125rem/1.6 system-ui, sans-serif; }
+  main { max-width: 44rem; margin: auto; padding: 4rem 1.5rem; overflow-wrap: anywhere; }
+  h1, h2 { margin: 0; font: 400 2rem/1.15 Georgia, serif; }
+  h1 { margin-bottom: 2rem; font-size: clamp(2.5rem, 8vw, 4.5rem); }
+  article { padding: 2rem 0; border-top: 1px solid #bbc1b3; }
+  p { margin: 0.75rem 0; }
+  code { color: #4a6047; font-size: 0.875rem; }
+</style>

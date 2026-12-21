@@ -4,9 +4,11 @@ Read published Libretto pages, collections, navigation, design tokens, images an
 
 **Version 0.2.0 is a release candidate.** Live reads require a compatible Libretto server with Public delivery enabled for your site. Server rollout is separate. You can try the client offline with the example below.
 
+For a working example, [build a static catalogue with Astro](https://github.com/InnestiDigital/libretto-client/tree/main/examples/astro). It follows collection cursors and renders one locale at a time.
+
 ## Install the release archive
 
-Use Node.js 22.13 or later for installation. When the [GitHub release](https://github.com/InnestiDigital/libretto-client/releases) is available, download the packaged asset named `libretto-client-0.2.0.tgz` under **Assets**. GitHub’s automatic source archives require a build. From your application directory, run the following command with the path to the downloaded package.
+Use Node.js 22.13 or later for installation. From the [0.2.0 prerelease](https://github.com/InnestiDigital/libretto-client/releases/tag/v0.2.0), download the packaged asset named `libretto-client-0.2.0.tgz` under **Assets**. GitHub’s automatic source archives require a build. From your application directory, run the following command with the path to the downloaded package.
 
 ```sh
 npm install --ignore-scripts ./libretto-client-0.2.0.tgz
