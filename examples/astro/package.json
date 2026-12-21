@@ -7,7 +7,7 @@
     "dev": "astro dev"
   },
   "dependencies": {
-    "@librettocms/client": "file:./librettocms-client-0.2.1-rc.0.tgz",
+    "@librettocms/client": "0.2.1",
     "astro": "7.5.2"
   }
 }

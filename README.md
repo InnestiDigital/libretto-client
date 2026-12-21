@@ -2,23 +2,30 @@
 
 Read published Libretto pages, collections, navigation, design tokens, images and SEO metadata from a browser or Node.js. The client ships as an ES module with TypeScript declarations and zero runtime dependencies.
 
-**Version 0.2.1-rc.0 is a release candidate.** Live reads require a compatible Libretto server with Public delivery enabled for your site. You can try the client offline with the example below.
+**Public delivery is gated.** Live reads require a compatible Libretto server that offers Public delivery and an administrator who has approved the resources and locales for your site. Installing the client grants no access. You can try the [offline example](#try-an-offline-read) without a site or account.
 
 [Build a static catalogue with Astro](https://github.com/InnestiDigital/libretto-client/tree/main/examples/astro) or [serve a catalogue with Nuxt](https://github.com/InnestiDigital/libretto-client/tree/main/examples/nuxt). Both examples follow collection cursors and render one locale at a time. Nuxt checks the grant on each page request.
 
-## Install the release archive
+## Install from npm
 
-**Use the Innesti Digital archive.** Look for `librettocms-client-0.2.1-rc.0.tgz` under **Assets** in [GitHub Releases](https://github.com/InnestiDigital/libretto-client/releases). If this candidate is missing, [build the archive from this source revision](#build-from-source). GitHub’s automatic source archives require a build.
+Use Node.js 22.13 or later. Run this command in an ESM project or a modern browser bundler with Fetch, Streams and AbortSignal support.
+
+```sh
+npm install @librettocms/client@0.2.1
+```
 
 **Upgrading from the 0.2.0 GitHub archive?** Remove the old archive dependency from your project and change your imports to `@librettocms/client`. The old name `@libretto/client` on the npm registry belongs to an unrelated project. Never install that name from the registry.
 
-Use Node.js 22.13 or later. Place the packaged archive in your application directory and run the following command there.
+### Optional GitHub archive
+
+For an offline installation, download `librettocms-client-0.2.1.tgz` and `SHA256SUMS` from the [GitHub release assets](https://github.com/InnestiDigital/libretto-client/releases). Place both files in your application directory. Verify the checksum before installing.
 
 ```sh
-npm install --ignore-scripts ./librettocms-client-0.2.1-rc.0.tgz
+shasum -a 256 -c SHA256SUMS
+npm install --offline --ignore-scripts ./librettocms-client-0.2.1.tgz
 ```
 
-Use an ESM project or a modern browser bundler with Fetch, Streams and AbortSignal support.
+GitHub’s automatic source archives require a [build from source](#build-from-source).
 
 ## Try an offline read
 

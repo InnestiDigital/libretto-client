@@ -216,7 +216,7 @@ test('ESM artifact has generated types, no runtime dependency and stays within t
   const declarations = await read('./dist/index.d.ts')
   assert.equal(manifest.name, '@librettocms/client')
   assert.equal(manifest.repository.url, 'git+https://github.com/InnestiDigital/libretto-client.git')
-  assert.deepEqual(manifest.publishConfig, { access: 'public', tag: 'next' })
+  assert.deepEqual(manifest.publishConfig, { access: 'public', tag: 'latest' })
   assert.equal(manifest.type, 'module')
   assert.equal(manifest.license, 'MIT')
   assert.deepEqual(Object.keys(manifest.dependencies ?? {}), [])

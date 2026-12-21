@@ -6,9 +6,9 @@ This example turns one published Libretto collection in one approved locale into
 
 Use Node.js 24.24.0 and run the commands below from `examples/astro`. The example pins Astro 7.5.2.
 
-Look for `librettocms-client-0.2.1-rc.0.tgz` in [Innesti Digital’s GitHub Releases](https://github.com/InnestiDigital/libretto-client/releases). If the candidate is missing, [build it from this source revision](../../README.md#build-from-source). Place the unopened archive beside this folder’s `package.json`. The lockfile verifies the archive. **The old npm name `@libretto/client` belongs to an unrelated project.**
+The lockfile pins `@librettocms/client` 0.2.1 from npm. **The old npm name `@libretto/client` belongs to an unrelated project.**
 
-In Libretto, ask a site administrator to approve the collection and locale in Public delivery. Use the application origin, public installation ID and public collection alias from those settings. Replace all four example values before building. No account credentials or preview links are needed.
+Public delivery is gated. On a server that offers it, ask a site administrator to approve the collection and locale. Use the application origin, public installation ID and public collection alias from those settings. Replace all four example values before building. No account credentials or preview links are needed.
 
 ```sh
 npm ci --ignore-scripts

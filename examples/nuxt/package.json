@@ -8,7 +8,7 @@
     "preview": "node .output/server/index.mjs"
   },
   "dependencies": {
-    "@librettocms/client": "file:./librettocms-client-0.2.1-rc.0.tgz",
+    "@librettocms/client": "0.2.1",
     "nuxt": "4.7.1"
   }
 }
