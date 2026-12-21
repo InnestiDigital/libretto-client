@@ -4,7 +4,7 @@ This example turns one published Libretto collection in one approved locale into
 
 ## Run the example
 
-Use Node.js 24.24.0 and run the commands below from `examples/astro`. Download the packaged [client 0.2.0 release asset](https://github.com/InnestiDigital/libretto-client/releases/tag/v0.2.0) named `libretto-client-0.2.0.tgz` and place it beside this folder’s `package.json`. The example pins Astro 7.5.2.
+Use Node.js 24.24.0 and run the commands below from `examples/astro`. Download the packaged [client 0.2.0 release asset](https://github.com/InnestiDigital/libretto-client/releases/tag/v0.2.0) named `libretto-client-0.2.0.tgz` and place it beside this folder’s `package.json`. The package of the same name on npm belongs to another project. Use the linked archive, which the lockfile verifies. The example pins Astro 7.5.2.
 
 In Libretto, ask a site administrator to approve the collection and locale in Public delivery. Use the application origin, public installation ID and public collection alias from those settings. Replace all four example values before building. No account credentials or preview links are needed.
 
@@ -17,7 +17,7 @@ export LIBRETTO_LOCALE='en-US'
 npm run build
 ```
 
-Inspect `dist/index.html` or run `npm run dev` for a local preview. To try Italian, choose a collection approved for `it` and run `LIBRETTO_LOCALE=it npm run build`. The page marks each article with the requested language.
+Inspect `dist/index.html` or run `npm run dev` for a local preview. To try Italian, choose a collection approved for `it` and run `LIBRETTO_LOCALE=it npm run build`. The heading and empty state are Italian for `it` and its regional variants, and English otherwise. Each article uses the requested language.
 
 ## Pagination and refresh
 

@@ -8,6 +8,8 @@ For a working example, [build a static catalogue with Astro](https://github.com/
 
 ## Install the release archive
 
+**Use the Innesti Digital archive.** The `@libretto/client` package on the npm registry belongs to an unrelated project. The import statements below refer to the copy installed from the archive.
+
 Use Node.js 22.13 or later for installation. From the [0.2.0 prerelease](https://github.com/InnestiDigital/libretto-client/releases/tag/v0.2.0), download the packaged asset named `libretto-client-0.2.0.tgz` under **Assets**. GitHub’s automatic source archives require a build. From your application directory, run the following command with the path to the downloaded package.
 
 ```sh

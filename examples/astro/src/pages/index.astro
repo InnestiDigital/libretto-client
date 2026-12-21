@@ -2,19 +2,22 @@
 import { getCollection } from 'astro:content'
 
 const items = await getCollection('catalogue')
+const italian = /^it(?:-|$)/i.test(process.env.LIBRETTO_LOCALE ?? '')
+const title = italian ? 'Catalogo' : 'Catalogue'
+const empty = italian ? 'Nessuna voce pubblicata.' : 'No published items.'
 items.sort((a, b) => a.data.path < b.data.path ? -1 : a.data.path > b.data.path ? 1 : 0)
 ---
 <!doctype html>
-<html lang="en">
+<html lang={italian ? 'it' : 'en'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Catalogue</title>
+    <title>{title}</title>
   </head>
   <body>
     <main data-catalogue>
-      <h1>Catalogue</h1>
-      {items.length === 0 && <p>No published items.</p>}
+      <h1>{title}</h1>
+      {items.length === 0 && <p>{empty}</p>}
       {items.map(({ id, data }) => (
         <article data-entry={id} lang={data.locale}>
           <h2>{data.title}</h2>
