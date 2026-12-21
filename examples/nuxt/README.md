@@ -2,11 +2,9 @@
 
 This Nuxt 4.7.1 example renders one approved public collection on each page request. The server reads its complete listing through the Libretto client. The browser hydrates the rendered page using the same result. Titles, excerpts and published paths appear as escaped text.
 
-## Install the client archive
+## Install from npm
 
-Use Node.js 24 and run these commands from `examples/nuxt`. This example imports `@librettocms/client`. **The old npm name `@libretto/client` belongs to an unrelated project.**
-
-Look for `librettocms-client-0.2.1-rc.0.tgz` in [Innesti Digital’s GitHub Releases](https://github.com/InnestiDigital/libretto-client/releases). If the candidate is missing, [build it from this source revision](../../README.md#build-from-source). Place the unopened archive beside this folder’s `package.json`. The lockfile verifies the archive.
+Use Node.js 24 and run these commands from `examples/nuxt`. The lockfile pins `@librettocms/client` 0.2.1. **The old npm name `@libretto/client` belongs to an unrelated project.**
 
 ```sh
 npm ci --ignore-scripts
@@ -15,7 +13,7 @@ npm run build
 
 ## Choose a catalogue
 
-In Libretto, ask a site administrator to approve a collection and locale in Public delivery. Set the application origin, public installation ID, collection alias and locale on the Nuxt server. Replace the example values below. The client needs no account credentials.
+Public delivery is gated. On a server that offers it, ask a site administrator to approve a collection and locale. Set the application origin, public installation ID, collection alias and locale on the Nuxt server. Replace the example values below. The client needs no account credentials.
 
 ```sh
 export NUXT_LIBRETTO_ORIGIN='https://cms.example.com'
@@ -29,7 +27,7 @@ Open `/` to see the catalogue and `/api/catalogue` for JSON. If the same collect
 
 ## Reuse the helper
 
-Copy [the composable](app/composables/useCatalogue.ts), [the server route](server/api/catalogue.get.ts) and the private runtime settings and route rules from [nuxt.config.ts](nuxt.config.ts). Keep the archive dependency. In a component, call `const { data } = await useCatalogue()` during setup. [The sample page](app/app.vue) shows how to preserve HTTP status and retry guidance in the server-rendered response.
+Install `@librettocms/client@0.2.1` in your project. Copy [the composable](app/composables/useCatalogue.ts), [the server route](server/api/catalogue.get.ts) and the private runtime settings and route rules from [nuxt.config.ts](nuxt.config.ts). In a component, call `const { data } = await useCatalogue()` during setup. [The sample page](app/app.vue) shows how to preserve HTTP status and retry guidance in the server-rendered response.
 
 On success, `data.value` contains `locale` and an `items` array. Use each item’s exact `path` as its key, including any locale and mount prefix. The server follows each cursor with the same settings. It requests up to 50 summaries at a time. Set `NUXT_LIBRETTO_PAGE_SIZE=1` to try pagination with two items. Valid sizes are 1–50. Smaller pages increase the number of delivery requests.
 
