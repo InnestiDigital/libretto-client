@@ -9,6 +9,11 @@ on:
         default: false
         required: true
 
+      verify_only:
+        description: Check the published npm version without attempting publication
+        type: boolean
+        default: false
+
 permissions:
   contents: read
 
@@ -36,7 +41,7 @@ jobs:
 
   publish:
     needs: test
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'InnestiDigital/libretto-client'
+    if: inputs.verify_only == false && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'InnestiDigital/libretto-client'
     environment: npm
     concurrency: npm-client-release
     runs-on: ubuntu-latest
@@ -72,21 +77,41 @@ jobs:
             tar -xOzf "$file" "package/$item" | cmp - "$item"
           done
           echo "ARCHIVE=$file" >> "$GITHUB_ENV"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Publish the verified archive with npm Trusted Publishing
         if: inputs.publish
         run: npm publish "./$ARCHIVE" --registry=https://registry.npmjs.org/ --access public --tag latest --provenance --ignore-scripts
+
+  registry:
+    needs: [test, publish]
+    if: >-
+      always() && !cancelled() && github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' && needs.test.result == 'success' &&
+      (inputs.verify_only || (inputs.publish && needs.publish.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check public npm bytes and tag
-        if: inputs.publish
         run: |
           set -euo pipefail
-          for attempt in {1..30}; do
-            if curl -fsS --max-time 10 "https://registry.npmjs.org/@librettocms%2fclient" -o "$RUNNER_TEMP/registry.json" &&
-              jq -e --arg v "$VERSION" '."dist-tags".latest == $v and .versions[$v].version == $v' "$RUNNER_TEMP/registry.json"; then
-              curl -fsS --retry 4 "https://registry.npmjs.org/@librettocms/client/-/client-$VERSION.tgz" | cmp - "$ARCHIVE"
+          version=$(jq -er 'select(.name == "@librettocms/client") | .version' package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          expected=$(cat .github/release.sha256)
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+          registry=https://registry.npmjs.org
+          archive="$registry/@librettocms/client/-/client-$version.tgz"
+          cd "$RUNNER_TEMP"
+          # Metadata and the archive can become public at different times.
+          for attempt in {1..48}; do
+            if curl -fsS --max-time 10 "$registry/@librettocms%2fclient" -o registry.json &&
+              jq -e --arg v "$version" --arg url "$archive" '."dist-tags".latest == $v and .versions[$v].dist.tarball == $url' registry.json &&
+              curl -fsS --max-time 15 "$archive" -o client.tgz; then
+              printf '%s  client.tgz\n' "$expected" | sha256sum --check -
               exit 0
             fi
             sleep 10
           done
-          echo 'Registry check timed out. Check the registry before any retry.'
+          echo 'Registry check timed out. Use verify_only to check again without publishing.'
           exit 1
