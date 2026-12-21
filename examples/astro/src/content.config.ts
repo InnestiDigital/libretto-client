@@ -1,4 +1,4 @@
-import { createClient, iterate } from '@libretto/client'
+import { createClient, iterate } from '@librettocms/client'
 import { defineCollection } from 'astro:content'
 import { z } from 'astro/zod'
 

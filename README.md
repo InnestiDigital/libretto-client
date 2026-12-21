@@ -1,19 +1,21 @@
-# @libretto/client
+# @librettocms/client
 
 Read published Libretto pages, collections, navigation, design tokens, images and SEO metadata from a browser or Node.js. The client ships as an ES module with TypeScript declarations and zero runtime dependencies.
 
-**Version 0.2.0 is a release candidate.** Live reads require a compatible Libretto server with Public delivery enabled for your site. Server rollout is separate. You can try the client offline with the example below.
+**Version 0.2.1-rc.0 is a release candidate.** Live reads require a compatible Libretto server with Public delivery enabled for your site. You can try the client offline with the example below.
 
 [Build a static catalogue with Astro](https://github.com/InnestiDigital/libretto-client/tree/main/examples/astro) or [serve a catalogue with Nuxt](https://github.com/InnestiDigital/libretto-client/tree/main/examples/nuxt). Both examples follow collection cursors and render one locale at a time. Nuxt checks the grant on each page request.
 
 ## Install the release archive
 
-**Use the Innesti Digital archive.** The `@libretto/client` package on the npm registry belongs to an unrelated project. The import statements below refer to the copy installed from the archive.
+**Use the Innesti Digital archive.** Look for `librettocms-client-0.2.1-rc.0.tgz` under **Assets** in [GitHub Releases](https://github.com/InnestiDigital/libretto-client/releases). If this candidate is missing, [build the archive from this source revision](#build-from-source). GitHub’s automatic source archives require a build.
 
-Use Node.js 22.13 or later for installation. From the [0.2.0 prerelease](https://github.com/InnestiDigital/libretto-client/releases/tag/v0.2.0), download the packaged asset named `libretto-client-0.2.0.tgz` under **Assets**. GitHub’s automatic source archives require a build. From your application directory, run the following command with the path to the downloaded package.
+**Upgrading from the 0.2.0 GitHub archive?** Remove the old archive dependency from your project and change your imports to `@librettocms/client`. The old name `@libretto/client` on the npm registry belongs to an unrelated project. Never install that name from the registry.
+
+Use Node.js 22.13 or later. Place the packaged archive in your application directory and run the following command there.
 
 ```sh
-npm install --ignore-scripts ./libretto-client-0.2.0.tgz
+npm install --ignore-scripts ./librettocms-client-0.2.1-rc.0.tgz
 ```
 
 Use an ESM project or a modern browser bundler with Fetch, Streams and AbortSignal support.
@@ -23,7 +25,7 @@ Use an ESM project or a modern browser bundler with Fetch, Streams and AbortSign
 Save this example as `example.mjs` and run `node example.mjs`. Its fake transport returns one page without contacting a server.
 
 ```js
-import { createClient } from '@libretto/client'
+import { createClient } from '@librettocms/client'
 
 const installationId = '500a9c8b-7daa-42ec-b8e9-7487d968684c'
 const client = createClient({
@@ -45,7 +47,7 @@ if (result.status === 200) console.log(result.data[0]?.title)
 Once your server supports v1, ask a site administrator to enable Public delivery in Settings and approve the resources and locales you need. Copy the application origin and public installation ID. Each installation has its own lowercase UUIDv4. A site slug, site ID, tenant URL or preview link cannot replace those settings.
 
 ```ts
-import { createClient, iterate } from '@libretto/client'
+import { createClient, iterate } from '@librettocms/client'
 
 const client = createClient({
   origin: 'https://cms.example.com',
@@ -105,7 +107,7 @@ Resolve each image path against your Libretto application origin. The public pat
 ## Conditional requests and errors
 
 ```ts
-import { DeliveryError } from '@libretto/client'
+import { DeliveryError } from '@librettocms/client'
 
 const controller = new AbortController()
 const first = await client.pages({ locale: 'it' })

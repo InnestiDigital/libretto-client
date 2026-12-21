@@ -1,4 +1,4 @@
-import { createClient, DeliveryError, iterate, type Summary } from '@libretto/client'
+import { createClient, DeliveryError, iterate, type Summary } from '@librettocms/client'
 
 // Only the server chooses the installation and collection. Never forward request headers to delivery.
 export default defineEventHandler(async event => {

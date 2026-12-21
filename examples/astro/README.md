@@ -1,10 +1,12 @@
 # Build a static Astro catalogue
 
-This example turns one published Libretto collection in one approved locale into a static page. The [Astro content loader](src/content.config.ts) reads the catalogue at build time with `@libretto/client`. The [page](src/pages/index.astro) displays each title, excerpt and original public path as escaped text. It makes no browser requests to Libretto.
+This example turns one published Libretto collection in one approved locale into a static page. The [Astro content loader](src/content.config.ts) reads the catalogue at build time with `@librettocms/client`. The [page](src/pages/index.astro) displays each title, excerpt and original public path as escaped text. It makes no browser requests to Libretto.
 
 ## Run the example
 
-Use Node.js 24.24.0 and run the commands below from `examples/astro`. Download the packaged [client 0.2.0 release asset](https://github.com/InnestiDigital/libretto-client/releases/tag/v0.2.0) named `libretto-client-0.2.0.tgz` and place it beside this folder’s `package.json`. The package of the same name on npm belongs to another project. Use the linked archive, which the lockfile verifies. The example pins Astro 7.5.2.
+Use Node.js 24.24.0 and run the commands below from `examples/astro`. The example pins Astro 7.5.2.
+
+Look for `librettocms-client-0.2.1-rc.0.tgz` in [Innesti Digital’s GitHub Releases](https://github.com/InnestiDigital/libretto-client/releases). If the candidate is missing, [build it from this source revision](../../README.md#build-from-source). Place the unopened archive beside this folder’s `package.json`. The lockfile verifies the archive. **The old npm name `@libretto/client` belongs to an unrelated project.**
 
 In Libretto, ask a site administrator to approve the collection and locale in Public delivery. Use the application origin, public installation ID and public collection alias from those settings. Replace all four example values before building. No account credentials or preview links are needed.
 

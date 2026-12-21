@@ -23,12 +23,16 @@ test('the release archive installs offline and supports browser and Node consume
   t.after(() => rm(work, { recursive: true, force: true }))
   const output = run(root, npm, ['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work])
   const [artifact] = JSON.parse(output)
-  assert.equal(artifact.name, '@libretto/client')
-  assert.equal(artifact.version, '0.2.0')
-  assert.equal(artifact.filename, 'libretto-client-0.2.0.tgz')
+  assert.equal(artifact.name, '@librettocms/client')
+  assert.equal(artifact.version, '0.2.1-rc.0')
+  assert.equal(artifact.filename, 'librettocms-client-0.2.1-rc.0.tgz')
   assert.deepEqual(artifact.files.map(file => file.path).sort(), [
     'LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'package.json',
   ])
+  for (const example of ['astro', 'nuxt']) {
+    const manifest = JSON.parse(await readFile(join(root, 'examples', example, 'package.json'), 'utf8'))
+    assert.equal(manifest.dependencies[artifact.name], 'file:./' + artifact.filename)
+  }
 
   const consumer = join(work, 'consumer')
   await mkdir(consumer)
@@ -38,7 +42,7 @@ test('the release archive installs offline and supports browser and Node consume
     'install', '--prefix', consumer, '--offline', '--ignore-scripts', '--no-fund', '--no-audit',
     join(work, artifact.filename),
   ])
-  const installed = join(consumer, 'node_modules', '@libretto', 'client')
+  const installed = join(consumer, 'node_modules', '@librettocms', 'client')
   for (const file of ['dist/index.js', 'dist/index.d.ts', 'LICENSE']) {
     assert.deepEqual(await readFile(join(installed, file)), await readFile(join(root, file)))
   }

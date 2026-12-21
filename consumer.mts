@@ -1,7 +1,7 @@
 import {
   createClient, iterate, type Client, type Collection, type Detail,
   type MenuLink, type PageMedia, type PageSeo, type Result, type Summary, type Tokens,
-} from '@libretto/client'
+} from '@librettocms/client'
 
 globalThis.fetch = async () => { throw new Error('Unexpected network request') }
 

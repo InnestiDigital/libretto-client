@@ -4,7 +4,9 @@ This Nuxt 4.7.1 example renders one approved public collection on each page requ
 
 ## Install the client archive
 
-Use Node.js 24 and run these commands from `examples/nuxt`. **The npm registry name `@libretto/client` belongs to an unrelated project.** Download [libretto-client-0.2.0.tgz from the Innesti Digital GitHub prerelease](https://github.com/InnestiDigital/libretto-client/releases/download/v0.2.0/libretto-client-0.2.0.tgz). Place the unopened archive beside this folder’s `package.json`, which points to that local file.
+Use Node.js 24 and run these commands from `examples/nuxt`. This example imports `@librettocms/client`. **The old npm name `@libretto/client` belongs to an unrelated project.**
+
+Look for `librettocms-client-0.2.1-rc.0.tgz` in [Innesti Digital’s GitHub Releases](https://github.com/InnestiDigital/libretto-client/releases). If the candidate is missing, [build it from this source revision](../../README.md#build-from-source). Place the unopened archive beside this folder’s `package.json`. The lockfile verifies the archive.
 
 ```sh
 npm ci --ignore-scripts
