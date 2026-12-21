@@ -1,15 +1,15 @@
 # @libretto/client
 
-Read published Libretto pages, collections, navigation and design tokens from a browser or Node.js. The client ships as an ES module with TypeScript declarations and zero runtime dependencies.
+Read published Libretto pages, collections, navigation, design tokens, images and SEO metadata from a browser or Node.js. The client ships as an ES module with TypeScript declarations and zero runtime dependencies.
 
-**Version 0.1.0 is a release candidate.** Live reads require a compatible Libretto server with Public delivery enabled for your site. Server rollout is separate. You can try the client offline with the example below.
+**Version 0.2.0 is a release candidate.** Live reads require a compatible Libretto server with Public delivery enabled for your site. Server rollout is separate. You can try the client offline with the example below.
 
 ## Install the release archive
 
-Use Node.js 22.13 or later for installation. When the [GitHub release](https://github.com/InnestiDigital/libretto-client/releases) is available, download the packaged asset named `libretto-client-0.1.0.tgz` under **Assets**. GitHub’s automatic source archives require a build. From your application directory, run the following command with the path to the downloaded package.
+Use Node.js 22.13 or later for installation. When the [GitHub release](https://github.com/InnestiDigital/libretto-client/releases) is available, download the packaged asset named `libretto-client-0.2.0.tgz` under **Assets**. GitHub’s automatic source archives require a build. From your application directory, run the following command with the path to the downloaded package.
 
 ```sh
-npm install --ignore-scripts ./libretto-client-0.1.0.tgz
+npm install --ignore-scripts ./libretto-client-0.2.0.tgz
 ```
 
 Use an ESM project or a modern browser bundler with Fetch, Streams and AbortSignal support.
@@ -66,14 +66,37 @@ All reads accept optional `locale`, `signal` and `ifNoneMatch` in the same optio
 | --- | --- |
 | `client.pages()` | `Summary[]` with path, title and excerpt |
 | `client.page({ path })` | `Detail` with headings, text and a truncation flag in addition to the summary |
+| `client.pageMedia({ path })` | `PageMedia` with public images in render order |
+| `client.pageSeo({ path })` | `PageSeo` with title and optional description and canonical URL |
 | `client.collections()` | `Collection[]` with public keys and display names |
 | `client.collection({ key })` | `Collection` |
 | `client.items({ key })` | `Summary[]` |
 | `client.item({ key, path })` | `Detail` |
+| `client.itemMedia({ key, path })` | `PageMedia` for one public collection item |
+| `client.itemSeo({ key, path })` | `PageSeo` for one public collection item |
 | `client.navigation({ key })` | `MenuLink[]` with labels, paths and optional children |
 | `client.tokens()` | `Tokens` containing approved DTCG colour, dimension and number literals |
 
 A successful read returns `{ status: 200, installationId, locale, data, etag, nextCursor? }`. Each method sends one GET under `/api/v1/installations/{installationId}`. Only `pages`, `collections` and `items` can return a `nextCursor`. To fetch one more page, pass that value as `cursor` with the same options. The optional `iterate` helper requests additional pages only as you consume them. Breaking the loop stops it. If a listing changes and the server returns `stale_cursor`, discard the partial listing before restarting.
+
+## Public images and SEO metadata
+
+A site administrator approves images and SEO separately. Use the exact published path and locale, including any mount path. Missing approval and unpublished resources both return HTTP 404. Page and collection item reads continue to work with the earlier response shapes.
+
+```ts
+const listing = await client.pages({ locale: 'it' })
+if (listing.status === 200 && listing.data[0]) {
+  const target = { locale: listing.locale, path: listing.data[0].path }
+  const media = await client.pageMedia(target)
+  if (media.status === 200) {
+    for (const { src, alt } of media.data.images) {
+      console.log(new URL(src, 'https://cms.example.com').href, alt)
+    }
+  }
+}
+```
+
+Resolve each image path against your Libretto application origin. The public path includes the file namespace and filename. Preserve empty alternative text for decorative images. A response includes at most 24 images, with a truncation flag when more are available.
 
 ## Conditional requests and errors
 

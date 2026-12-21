@@ -1,6 +1,6 @@
 {
   "name": "@libretto/client",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Typed anonymous reads from Libretto's public delivery API",
   "license": "MIT",
   "author": "Innesti Digital",

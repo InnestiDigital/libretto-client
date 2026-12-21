@@ -11,6 +11,9 @@ const base = origin + '/api/v1/installations/' + installationId + '/'
 const tag = 'W/"rev-1"'
 const summary = { path: '/studio/it/vetro+blu/è/', title: 'Vetro blu', excerpt: 'Vetro soffiato a mano.' }
 const detail = { ...summary, headings: ['Vetro blu'], text: 'Una lampada.', truncated: false }
+const src = '/api/media/1b29134a-fa78-4493-b5f1-b7a886a256a6/lamp.jpg'
+const media = { path: summary.path, images: [{ src, alt: '' }, { src, alt: 'Lampada blu' }], truncated: false }
+const seo = { path: summary.path, title: 'Vetro blu · Studio', description: summary.excerpt, canonical: 'https://studio.example' + summary.path }
 const collection = { key: 'catalogo', name: 'Catalogo' }
 const navigation = [{ label: 'Home', path: '/studio/it/', children: [{ label: 'Vetro', path: summary.path }] }]
 const tokens = {
@@ -39,10 +42,14 @@ test('every v1 operation builds a credential-free URL and validates its own publ
   const operations = [
     ['pages', { locale: 'it', limit: 3, cursor: 'next_2' }, 'pages?locale=it&limit=3&cursor=next_2', [summary]],
     ['page', { locale: 'it', path: summary.path }, 'pages/by-path?locale=it&path=' + encoded, detail],
+    ['pageMedia', { path: summary.path }, 'pages/media?path=' + encoded, media],
+    ['pageSeo', { locale: 'it', path: summary.path }, 'pages/seo?locale=it&path=' + encoded, seo],
     ['collections', {}, 'collections', [collection]],
     ['collection', { key: 'catalogo' }, 'collections/catalogo', collection],
     ['items', { key: 'catalogo', limit: 50 }, 'collections/catalogo/items?limit=50', [summary]],
     ['item', { key: 'catalogo', path: summary.path }, 'collections/catalogo/items/by-path?path=' + encoded, detail],
+    ['itemMedia', { key: 'catalogo', locale: 'it', path: summary.path }, 'collections/catalogo/items/media?locale=it&path=' + encoded, media],
+    ['itemSeo', { key: 'catalogo', path: summary.path }, 'collections/catalogo/items/seo?path=' + encoded, seo],
     ['navigation', { key: 'main-menu' }, 'navigation/main-menu', navigation],
     ['tokens', { locale: 'it' }, 'tokens?locale=it', tokens],
   ]
@@ -77,7 +84,42 @@ test('rejects invalid IDs, origins, extra keys, ambiguous paths and query limits
   await assert.rejects(client.collection({ key: 'catalogo', cursor: 'a' }), TypeError)
   await assert.rejects(client.navigation({ key: 'main', limit: 4 }), TypeError)
   await assert.rejects(client.tokens({ headers: { Authorization: 'secret' } }), TypeError)
+  await assert.rejects(client.pageSeo({ locale: 'it' }), TypeError)
+  await assert.rejects(client.pageMedia({ path: summary.path, cursor: 'next' }), TypeError)
+  await assert.rejects(client.itemMedia({ key: 'catalogo', path: '/x?site=other' }), TypeError)
+  await assert.rejects(client.itemSeo({ path: summary.path }), TypeError)
   assert.equal(calls.length, 0)
+})
+
+test('preserves empty alternative text, empty media lists, truncation and omitted SEO fields', async () => {
+  const { path, title } = summary
+  const none = { path, images: [], truncated: false }
+  const full = { path, images: Array(24).fill({ src, alt: '' }), truncated: true }
+  const { client } = stub(answer(none), answer(full), answer({ path, title }), failure(404, 'not_found'))
+  assert.deepEqual((await client.pageMedia({ path })).data, none)
+  assert.deepEqual((await client.itemMedia({ key: 'catalogo', path })).data, full)
+  assert.deepEqual((await client.pageSeo({ path })).data, { path, title })
+  await assert.rejects(client.itemSeo({ key: 'catalogo', path, ifNoneMatch: tag }), errorIs('not_found', 404))
+})
+
+test('rejects indirect media addresses, extra fields, mismatched paths, ambiguous URLs and collection cursors', async () => {
+  const input = { path: summary.path }
+  const item = { ...input, key: 'catalogo' }
+  for (const bad of [origin + src, src + '?name=lamp', src + '.w1280.avif', src + '.svg', src.replace('lamp', 'a/b'),
+    src.replace('lamp', 'a..b'), src.replace('lamp', 'a'.repeat(252)), '/api/media/other/lamp.jpg']) {
+    const data = { ...media, images: [{ src: bad, alt: '' }] }
+    await assert.rejects(stub(answer(data)).client.itemMedia(item), errorIs('invalid_response', 200))
+  }
+  for (const images of [[{ src }], [{ src, alt: 'x'.repeat(2049) }], [{ src, alt: '', privateId: 'id' }], Array(25).fill({ src, alt: '' })]) {
+    await assert.rejects(stub(answer({ ...media, images })).client.pageMedia(input), errorIs('invalid_response', 200))
+  }
+  for (const diff of [
+    { path: '/' }, { title: '' }, { title: 'a'.repeat(2049) }, { description: 'x'.repeat(4097) }, { og: {} },
+    { canonical: 'https://user@example.com/' }, { canonical: 'javascript:1' }, { canonical: '//host/page' },
+    { canonical: 'https://example.test/x?preview' }, { canonical: 'https://host:99999/' }, { canonical: 'https://host/#x' },
+  ]) await assert.rejects(stub(answer({ ...seo, ...diff })).client.pageSeo(input), errorIs('invalid_response', 200))
+  await assert.rejects(stub(answer(seo, { nextCursor: 'another' })).client.itemSeo(item), errorIs('invalid_response', 200))
+  await assert.rejects(stub(answer({ ...detail, media })).client.item(item), errorIs('invalid_response', 200))
 })
 
 test('conditional reads preserve the server validator, return no cached content and respect revocation', async () => {

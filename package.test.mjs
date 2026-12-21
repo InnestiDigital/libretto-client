@@ -24,8 +24,8 @@ test('the release archive installs offline and supports browser and Node consume
   const output = run(root, npm, ['pack', '--offline', '--ignore-scripts', '--json', '--pack-destination', work])
   const [artifact] = JSON.parse(output)
   assert.equal(artifact.name, '@libretto/client')
-  assert.equal(artifact.version, '0.1.0')
-  assert.equal(artifact.filename, 'libretto-client-0.1.0.tgz')
+  assert.equal(artifact.version, '0.2.0')
+  assert.equal(artifact.filename, 'libretto-client-0.2.0.tgz')
   assert.deepEqual(artifact.files.map(file => file.path).sort(), [
     'LICENSE', 'README.md', 'dist/index.d.ts', 'dist/index.js', 'package.json',
   ])

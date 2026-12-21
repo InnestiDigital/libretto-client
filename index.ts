@@ -9,6 +9,17 @@ export interface Detail extends Summary {
   text: string
   truncated: boolean
 }
+export interface PageMedia {
+  path: string
+  images: { src: string; alt: string }[]
+  truncated: boolean
+}
+export interface PageSeo {
+  path: string
+  title: string
+  description?: string
+  canonical?: string
+}
 export interface Collection { key: string; name: string }
 export interface Link { label: string; path: string }
 export interface MenuLink extends Link { children?: Link[] }
@@ -48,8 +59,10 @@ export class DeliveryError extends Error {
 
 const routes = {
   pages: 'pages', page: 'pages/by-path',
+  pageMedia: 'pages/media', pageSeo: 'pages/seo',
   collections: 'collections', collection: 'collections/{key}',
   items: 'collections/{key}/items', item: 'collections/{key}/items/by-path',
+  itemMedia: 'collections/{key}/items/media', itemSeo: 'collections/{key}/items/seo',
   navigation: 'navigation/{key}', tokens: 'tokens',
 }
 type Operation = keyof typeof routes
@@ -75,15 +88,32 @@ const menuLink = (v: unknown): v is MenuLink => only(v, ['label', 'path', 'child
   && path(v.path) && (v.children === undefined || list(link, 40)(v.children))
 
 const summaryFields = ['path', 'title', 'excerpt']
+const title = (v: unknown): v is string => string(v) && v.length > 0 && v.length <= 2048
 function summaryValues(v: Fields) {
-  return path(v.path) && string(v.title) && v.title.length > 0 && v.title.length <= 2048
-    && string(v.excerpt) && v.excerpt.length <= 300
+  return path(v.path) && title(v.title) && string(v.excerpt) && v.excerpt.length <= 300
 }
 const summary = (v: unknown): v is Summary => only(v, summaryFields) && summaryValues(v)
 function detail(v: unknown): v is Detail {
   return only(v, [...summaryFields, 'headings', 'text', 'truncated']) && summaryValues(v)
     && Array.isArray(v.headings) && v.headings.every(string) && typeof v.truncated === 'boolean'
     && string(v.text) && new TextEncoder().encode(v.text).length <= 65536
+}
+
+const upload = /^\/api\/media\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\/(?!.*\.\.)(?!.*\.w\d{1,5}\.(?:avif|webp)$)[A-Za-z0-9._-]+\.([A-Za-z]+)$/
+const raster = /^(?:png|jpe?g|gif|webp|avif)$/i
+function image(v: unknown): v is PageMedia['images'][number] {
+  return only(v, ['src', 'alt']) && string(v.alt) && v.alt.length <= 2048
+    && string(v.src) && v.src.length <= 303 && raster.test(upload.exec(v.src)?.[1] ?? '')
+}
+function media(v: unknown): v is PageMedia {
+  return only(v, ['path', 'images', 'truncated']) && path(v.path)
+    && list(image, 24)(v.images) && typeof v.truncated === 'boolean'
+}
+function seo(v: unknown): v is PageSeo {
+  return only(v, ['path', 'title', 'description', 'canonical']) && path(v.path) && title(v.title)
+    && (v.description === undefined || (string(v.description) && v.description.length <= 4096))
+    && (v.canonical === undefined || (string(v.canonical) && v.canonical.length <= 4096
+      && /^https?:\/\/[^\\/?#@\s]+\/[^\\?#\s]*$/.test(v.canonical) && URL.canParse(v.canonical)))
 }
 
 const channel = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 1
@@ -114,7 +144,7 @@ function checkOptions(value: unknown, allowed?: string[]): void {
 
 function address(base: string, operation: Operation, input: Query) {
   const paged = operation === 'pages' || operation === 'collections' || operation === 'items'
-  const byPath = operation === 'page' || operation === 'item'
+  const byPath = ['page', 'item', 'pageMedia', 'itemMedia', 'pageSeo', 'itemSeo'].includes(operation)
   let route = routes[operation]
   const allowed = ['locale', 'signal', 'ifNoneMatch']
   if (route.includes('{key}')) {
@@ -259,10 +289,14 @@ export function createClient(options: ClientOptions) {
   return {
     pages: (options: ListOptions = {}) => get('pages', options, list(summary)),
     page: (options: ReadOptions & { path: string }) => get('page', options, detail),
+    pageMedia: (options: ReadOptions & { path: string }) => get('pageMedia', options, media),
+    pageSeo: (options: ReadOptions & { path: string }) => get('pageSeo', options, seo),
     collections: (options: ListOptions = {}) => get('collections', options, list(collection)),
     collection: (options: ReadOptions & { key: string }) => get('collection', options, collection),
     items: (options: ListOptions & { key: string }) => get('items', options, list(summary)),
     item: (options: ReadOptions & { key: string; path: string }) => get('item', options, detail),
+    itemMedia: (options: ReadOptions & { key: string; path: string }) => get('itemMedia', options, media),
+    itemSeo: (options: ReadOptions & { key: string; path: string }) => get('itemSeo', options, seo),
     navigation: (options: ReadOptions & { key: string }) => get('navigation', options, list(menuLink, 24)),
     tokens: (options: ReadOptions = {}) => get('tokens', options, tokens),
   }
