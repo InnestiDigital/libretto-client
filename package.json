@@ -1,0 +1,35 @@
+{
+  "name": "@libretto/client",
+  "version": "0.1.0",
+  "description": "Typed anonymous reads from Libretto's public delivery API",
+  "license": "MIT",
+  "author": "Innesti Digital",
+  "homepage": "https://github.com/InnestiDigital/libretto-client#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/InnestiDigital/libretto-client.git"
+  },
+  "bugs": {
+    "url": "https://github.com/InnestiDigital/libretto-client/issues"
+  },
+  "engines": { "node": ">=22.13.0" },
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist/index.js", "dist/index.d.ts"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test client.test.mjs package.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "25.6.0",
+    "typescript": "5.9.3"
+  }
+}
