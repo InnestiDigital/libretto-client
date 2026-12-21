@@ -1,0 +1,14 @@
+{
+  "name": "libretto-nuxt-catalogue",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "preview": "node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@libretto/client": "file:./libretto-client-0.2.0.tgz",
+    "nuxt": "4.7.1"
+  }
+}

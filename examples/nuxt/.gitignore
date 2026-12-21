@@ -1,0 +1,9 @@
+.env
+.env.*
+*.tgz
+node_modules/
+.nuxt/
+.output/
+.data/
+.nitro/
+dist/

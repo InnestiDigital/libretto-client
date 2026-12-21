@@ -4,7 +4,7 @@ Read published Libretto pages, collections, navigation, design tokens, images an
 
 **Version 0.2.0 is a release candidate.** Live reads require a compatible Libretto server with Public delivery enabled for your site. Server rollout is separate. You can try the client offline with the example below.
 
-For a working example, [build a static catalogue with Astro](https://github.com/InnestiDigital/libretto-client/tree/main/examples/astro). It follows collection cursors and renders one locale at a time.
+[Build a static catalogue with Astro](https://github.com/InnestiDigital/libretto-client/tree/main/examples/astro) or [serve a catalogue with Nuxt](https://github.com/InnestiDigital/libretto-client/tree/main/examples/nuxt). Both examples follow collection cursors and render one locale at a time. Nuxt checks the grant on each page request.
 
 ## Install the release archive
 
