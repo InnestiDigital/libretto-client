@@ -2,7 +2,9 @@
 
 Read published Libretto pages, collections, navigation, design tokens, images and SEO metadata from a browser or Node.js. The client ships as an ES module with TypeScript declarations and zero runtime dependencies.
 
-**Public delivery is gated.** Live reads require a compatible Libretto server that offers Public delivery and an administrator who has approved the resources and locales for your site. Installing the client grants no access. You can try the [offline example](#try-an-offline-read) without a site or account.
+**Public delivery is gated.** Live reads require a compatible Libretto server that offers Public delivery and an administrator who has approved the resources and locales for your site. Installing the client grants no access. Libretto turns Public delivery on per site, on request. You can try the [offline example](#try-an-offline-read) without a site or account.
+
+[Guide and runnable example](https://docs.librettocms.com/developers/client) · [Guida ed esempio in italiano](https://docs.librettocms.com/it/developers/client)
 
 [Build a static catalogue with Astro](https://github.com/InnestiDigital/libretto-client/tree/main/examples/astro) or [serve a catalogue with Nuxt](https://github.com/InnestiDigital/libretto-client/tree/main/examples/nuxt). Both examples follow collection cursors and render one locale at a time. Nuxt checks the grant on each page request.
 
